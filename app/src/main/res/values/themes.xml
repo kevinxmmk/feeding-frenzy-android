@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.FeedingFrenzy" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#001a2e</item>
+        <item name="android:statusBarColor">#001a2e</item>
+        <item name="android:navigationBarColor">#001a2e</item>
+    </style>
+</resources>
