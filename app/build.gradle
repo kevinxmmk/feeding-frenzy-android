@@ -27,6 +27,15 @@ android {
     }
 }
 
+// Perbaikan build 2026-12-01: AGP menarik kotlin-stdlib 1.8.22 (sudah berisi
+// kelas jdk7/jdk8) SEKALIGUS kotlin-stdlib-jdk7/jdk8 1.6.21 yang lama, lalu
+// checkDebugDuplicateClasses gagal karena kelasnya dobel. Dua artifact lama
+// itu redundan sejak Kotlin 1.8, jadi di-exclude saja.
+configurations.all {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.core:core:1.12.0'
