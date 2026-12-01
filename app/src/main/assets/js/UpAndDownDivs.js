@@ -79,7 +79,14 @@ let congUp = function () {
 
 let selectUp = function () {
 
+    if (!select || select.dataset.done) return;
+    select.dataset.done = "1";
+    select.style.animationDelay = "0s";
+    select.style.animationDuration = "0.6s";
     select.classList.add("bounceOutUp");
+    setTimeout(function () {
+        select.style.display = "none";
+    }, 700);
 
 };
 

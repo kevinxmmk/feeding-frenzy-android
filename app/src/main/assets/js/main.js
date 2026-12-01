@@ -78,13 +78,47 @@ document.onkeydown = function (event) {
 };
 
 
-btnName.onclick = function () {
- 
-    if (playerNa.value != "") {
-        
-        nameEnt.classList.add("fadeOutUp");
-    }
+// Helper tap HP: 'touchend' langsung (cegah klik ganda sesudahnya), 'click'
+// buat mouse. Tap di HP kadang tertelan keyboard / geser layout sehingga
+// 'click' saja tidak bisa diandalkan.
+let bindTap = function (el, fn) {
+    if (!el) return;
+    let lastTouch = 0;
+    el.addEventListener('touchend', function (event) {
+        event.preventDefault();
+        lastTouch = Date.now();
+        fn();
+    }, { passive: false });
+    el.addEventListener('click', function () {
+        if (Date.now() - lastTouch < 500) return;
+        fn();
+    });
 };
+
+// Masuk ke game (tombol START): fade dibuat cepat + hilang total supaya
+// tidak terasa macet dan tidak menahan sentuhan layar pilih karakter.
+let enterName = function () {
+    if (playerNa.value === "") return;
+    if (nameEnt.dataset.done) return;
+    nameEnt.dataset.done = "1";
+    playerNa.blur(); // tutup keyboard HP
+    nameEnt.style.animationDelay = "0s";
+    nameEnt.style.animationDuration = "0.6s";
+    nameEnt.classList.add("fadeOutUp");
+    setTimeout(function () {
+        nameEnt.style.display = "none";
+    }, 700);
+};
+bindTap(btnName, enterName);
+
+// Pilih karakter (pengganti onclick inline di index.html supaya tap HP
+// ketangkap; startGame hanya jalan sekali berkat bindTap).
+bindTap(document.getElementById("charBtn1"), function () {
+    selectUp(); setPlayerNumber(1); startGame();
+});
+bindTap(document.getElementById("charBtn2"), function () {
+    selectUp(); setPlayerNumber(3); startGame();
+});
 
 let UpdateGameGrid = function () {
 
@@ -105,16 +139,22 @@ let UpdateGameGrid = function () {
 
 let startGame = function () {
 
-    if (localStorage.getObj(playerNa.value) === null)
-        localStorage.setObj(playerNa.value, { scoreing: 0, level1time: 4000, level2time: 4000, level3time: 4000, numberOfLives: 0 });
+    // Skor tersimpan: kalau localStorage gagal (mis. WebView memblokir),
+    // game tetap jalan dengan skor awal, bukan mati diam-diam.
+    try {
+        if (localStorage.getObj(playerNa.value) === null)
+            localStorage.setObj(playerNa.value, { scoreing: 0, level1time: 4000, level2time: 4000, level3time: 4000, numberOfLives: 0 });
 
-   if (localStorage.getObj("highestScore") ===null)
-      localStorage.setObj("highestScore",{name:"dummyUser",value:0});
+       if (localStorage.getObj("highestScore") ===null)
+          localStorage.setObj("highestScore",{name:"dummyUser",value:0});
 
-   if (localStorage.getObj("highestNumLives") ===null)
-      localStorage.setObj("highestNumLives",{name:"dummyUser",value:0});
+       if (localStorage.getObj("highestNumLives") ===null)
+          localStorage.setObj("highestNumLives",{name:"dummyUser",value:0});
 
-   previousState=localStorage.getObj(playerNa.value);
+       previousState=localStorage.getObj(playerNa.value);
+    } catch (e) {
+        previousState = { scoreing: 0, level1time: 4000, level2time: 4000, level3time: 4000, numberOfLives: 0 };
+    }
 
 
     level = 1;
