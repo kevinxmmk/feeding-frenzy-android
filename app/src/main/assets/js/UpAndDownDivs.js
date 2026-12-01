@@ -11,9 +11,23 @@ document.onreadystatechange = function () {
 
 let loaderOut = function () {
 
+    // Sekali saja, jangan dobel (dipanggil dari onreadystatechange + fallback).
+    if (!load || load.dataset.done) return;
+    load.dataset.done = "1";
     load.classList.add("fadeOutUp");
+    // Setelah animasi selesai, hilangkan total dari layar supaya tidak
+    // menahan sentuhan (z-index 888 menutupi seluruh layar).
+    setTimeout(function () {
+        load.style.display = "none";
+    }, 3200);
 
 };
+
+// Fallback HP: di WebView, document.readyState 'complete' kadang tidak
+// pernah tercapai karena video/suara latar (preload) macet saat dimuat,
+// jadi loading screen muter selamanya. Paksa masuk ke game setelah 4 detik
+// apa pun yang terjadi.
+setTimeout(loaderOut, 4000);
 
 let displayGameOver = function () {
     gameOverDiv.style.display = "block";
