@@ -113,25 +113,37 @@ bindTap(btnName, enterName);
 
 // Pilih karakter (pengganti onclick inline di index.html supaya tap HP
 // ketangkap; startGame hanya jalan sekali berkat bindTap).
-bindTap(document.getElementById("charBtn1"), function () {
-    selectUp(); setPlayerNumber(1); startGame();
-});
-bindTap(document.getElementById("charBtn2"), function () {
-    selectUp(); setPlayerNumber(3); startGame();
-});
+// Pilih karakter: di mode mabar, karakter baru boleh dipilih setelah
+// host menekan Mulai (FFMP.pickCharacter yang mengatur); di mode
+// single-player perilakunya sama persis seperti sebelumnya.
+let pickChar = function (num) {
+    if (window.FFMP && FFMP.active) { FFMP.pickCharacter(num); return; }
+    selectUp(); setPlayerNumber(num); startGame();
+};
+bindTap(document.getElementById("charBtn1"), function () { pickChar(1); });
+bindTap(document.getElementById("charBtn2"), function () { pickChar(3); });
 
 let UpdateGameGrid = function () {
 
     CheckEndOfGame();
     CheckGameOver();
     adjustBoard(score, level, playerNumber, lives, seaStarNum);
-    createEnemyFishes();
+    // Mabar: host pakai jalur biasa (spawn + tabrakan lokal); klien terima
+    // mangsa dari host lewat FFMP.clientTick() (posisi + tabrakan di sana).
+    if (window.FFMP && FFMP.active && !FFMP.isHost) {
+        FFMP.clientTick();
+    } else {
+        createEnemyFishes();
+        if (window.FFMP && FFMP.active) FFMP.hostTick();
+    }
     updateRandomMotion();
     seaStarMotion();
-    detectCollisionBetweenPlayerFishAndEnemyFishesV2();
+    if (!(window.FFMP && FFMP.active && !FFMP.isHost)) {
+        detectCollisionBetweenPlayerFishAndEnemyFishesV2();
+        detectCollisionBetweenEnemyFishes();
+        moveEnemyFishes();
+    }
     detectCollisionBetweenPlayerFishAndSeaStar(fishPlayer, seaStarObj);
-    detectCollisionBetweenEnemyFishes();
-    moveEnemyFishes();
     scoreAndLevel();
     showSpecialFish();
 
@@ -179,6 +191,9 @@ let startGame = function () {
     interval = setInterval(UpdateGameGrid, 20);
     t = setInterval(timer, 1000);
 
+    // Mabar: mulai kirim posisi (10x/detik) + kalau host, siarkan mangsa.
+    if (window.FFMP && FFMP.active) FFMP.onLocalGameStart();
+
 };
 
 let CheckGameOver = function () {
@@ -190,6 +205,7 @@ let CheckGameOver = function () {
         checkForFinalBadges();
         updateLocalStorage();
         updateCurrentPlayerBadges();
+        if (window.FFMP && FFMP.active) FFMP.onLocalGameOver();
     }
 };
 
@@ -209,6 +225,7 @@ let CheckEndOfGame = function () {
         gameCompleteFlag = true;
         checkForFinalBadges();
         updateLocalStorage();
+        if (window.FFMP && FFMP.active) FFMP.onLocalWin();
 
         playLevelUpSound();
     }

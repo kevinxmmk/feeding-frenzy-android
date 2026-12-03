@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/style.css">
 
     <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/mp.css" />
 
 
 
@@ -59,7 +60,35 @@
         <button type="submit" id="btnGame" class="btn-start">
             <img class="start-img" src="images/Start/Start.png">
         </button>
+        <button type="button" id="mpBtn" class="btn-mp">👥 Mabar Online (maks 8 orang)</button>
 
+   </section>
+
+   <!-- Lobby Mabar P2P: buat/gabung room, pilih title, lihat 8 slot player. -->
+   <section id="mpLobby" class="text-center animated" style="display:none">
+        <img src="Div/Welcome/logo.png" width="30%">
+        <h2 class="mp-h">🎮 Mabar Online</h2>
+        <p class="mp-sub">1 room maks <b>8 orang</b> · tiap player punya nama + title</p>
+        <div class="mp-row">
+            <span class="mp-label">Nama:</span><b id="mpMyName">-</b>
+            <span class="mp-label">Title:</span>
+            <select id="mpTitle" class="mp-select" title="Title kamu"></select>
+        </div>
+        <div class="mp-row">
+            <button id="mpCreateBtn" class="mp-btn">＋ Buat Room</button>
+            <input id="mpRoomCode" class="mp-input" placeholder="Kode room (6 huruf)" maxlength="6">
+            <button id="mpJoinBtn" class="mp-btn">➜ Gabung</button>
+        </div>
+        <div id="mpRoomInfo" class="mp-roominfo" style="display:none">Kode room: <b id="mpRoomCodeText"></b>
+            <button id="mpCopyBtn" class="mp-btn mp-btn-small">Salin Kode</button>
+        </div>
+        <div id="mpSlots" class="mp-slots"></div>
+        <p id="mpStatus" class="mp-status">Pilih Buat Room atau Gabung dengan kode room temanmu.</p>
+        <div class="mp-row">
+            <button id="mpStartBtn" class="mp-btn mp-btn-start" disabled>▶ Mulai Game (Host)</button>
+            <button id="mpLeaveBtn" class="mp-btn">Keluar</button>
+        </div>
+        <p class="mp-note">Mabar butuh internet (signaling gratis PeerJS). Kalau offline, pencet Keluar lalu main sendiri seperti biasa.</p>
    </section>
     <div id='board' class= "text-center">
 
@@ -172,9 +201,22 @@
 
 
     <div id="container">
+            <div id="mpPreyLayer"></div>
+            <div id="remoteLayer"></div>
             <button id="pauseBtn" type="button" title="Pause">&#9208;</button>
             <img id='seaStar' src='images/Bonus/seaStar.png'></img>
         <img id="fishPlayer" width=100 height=60 src="./images/Characters/player1-left.gif" style="left: 48%;top:49%;position: relative" />
+    </div>
+
+    <div id="mpBoard" style="display:none">
+        <div class="mp-board-title">🏆 Mabar — Skor</div>
+        <div id="mpBoardList"></div>
+    </div>
+
+    <div id="mpEnd" class="text-center" style="display:none">
+        <h2 id="mpEndTitle">🏆 Game Selesai</h2>
+        <div id="mpEndBoard"></div>
+        <button id="mpEndBtn" class="mp-btn mp-btn-start">Kembali ke Menu</button>
     </div>
 
     <div id='currentPlayerBadges' class="text-center animated" style="display:none;">
@@ -216,6 +258,8 @@
     <script src="js/seaStar.js"></script>
     <script src="js/localStorageFunctions.js"></script>
     <script src="js/finalBadges.js"></script>
+    <script src="js/peerjs.min.js"></script>
+    <script src="js/multiplayer.js"></script>
     <script src="js/main.js"></script>
 </body>
 
