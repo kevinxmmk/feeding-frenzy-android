@@ -27,3 +27,16 @@ menjadi aplikasi Android. Game dibungkus WebView; seluruh file game ada di
 
 Build lokal (butuh JDK 17 + Android SDK):
 `./gradlew assembleDebug` → APK di `app/build/outputs/apk/debug/`.
+
+## Mabar Online (Multiplayer P2P, 1 room maks 8 orang)
+
+Isi nama → pencet **👥 Mabar Online** → pilih title → **Buat Room**
+(host, kode 6 huruf) atau **Gabung** pakai kode room temanmu. Host
+pencet **▶ Mulai Game**, semua pilih karakter, lalu main bareng:
+ikan tiap player kelihatan di layar dengan nama + title di atasnya,
+ada papan skor live. Yang pertama sampai skor 90 menang.
+
+Tanpa server sendiri: signaling pakai PeerJS cloud gratis, koneksi
+langsung antar HP (WebRTC). Mabar butuh internet; kalau offline,
+main sendiri tetap bisa. Detail desain, cara test, dan batasan ada di
+[`MULTIPLAYER.md`](MULTIPLAYER.md).
